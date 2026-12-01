@@ -33,6 +33,7 @@ export interface Plugin {
   placeholder?: boolean;
   price: number | null;
   buyUrl?: string;
+  kofiUrl?: string | null;
   downloadUrl?: string;
   requiresSetup?: boolean;
   setupPrice?: number;
@@ -296,6 +297,7 @@ export const plugins: Plugin[] = [
     free: false,
     price: 50,
     buyUrl: `${WA}?text=Hi! I'm interested in the Smart Dashboard plugin for Moodle.`,
+    kofiUrl: "https://ko-fi.com/s/f3e70b78c5",
     freemiusProductId: "37849",
     freemiusPlanId: "62947",
     freemiusPublicKey: "pk_8f8f2b4359f532f4c425c4ae30edb",
@@ -709,6 +711,7 @@ export const plugins: Plugin[] = [
     paidSupport: true,
     price: 50,
     buyUrl: `${WA}?text=Hi! I'm interested in the Trophy-based Enrolment plugin for Moodle.`,
+    kofiUrl: "https://ko-fi.com/s/2c6ac7f50b",
     downloadUrl: "https://moodle.org/plugins/enrol_trophy",
     images: [],
     features: [

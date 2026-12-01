@@ -24,6 +24,7 @@ export const pluginsTable = pgTable("plugins", {
   placeholder: boolean("placeholder").notNull().default(false),
   price: integer("price"),
   buyUrl: text("buy_url"),
+  kofiUrl: text("kofi_url"),
   downloadUrl: text("download_url"),
   requiresSetup: boolean("requires_setup").notNull().default(false),
   setupPrice: integer("setup_price"),

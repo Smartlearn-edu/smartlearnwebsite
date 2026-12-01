@@ -13,6 +13,7 @@ import { useT } from "@/i18n";
 import { SocialLinks } from "@/components/SocialLinks";
 import { PluginVideoEmbed } from "@/components/PluginVideoEmbed";
 import { openFreemiusCheckout, type FreemiusPurchaseResponse } from "@/lib/freemius";
+import { PAYMENT_PROVIDERS } from "@/lib/payments";
 import { extractYouTubeId, getYouTubeWatchUrl } from "@/lib/youtube";
 
 const ui = {
@@ -27,6 +28,8 @@ const ui = {
     freeDesc: "Download this plugin for free directly from Moodle.org",
     downloadBtn: "Download on Moodle.org",
     buyBtn: "Buy This Plugin",
+    buyKofiBtn: "Buy on Ko-fi",
+    buyFreemiusBtn: "Buy via Freemius",
     paidSupportTitle: "Need Professional Setup?",
     paidSupportDesc: "This plugin is free to download, and you can hire me for server installation, configuration, and ongoing support.",
     paidSupportBtn: "Contact Me for Setup",
@@ -60,6 +63,8 @@ const ui = {
     freeDesc: "حمّل هذه الإضافة مجاناً من دليل Moodle.org",
     downloadBtn: "تنزيل من Moodle.org",
     buyBtn: "شراء الإضافة الآن",
+    buyKofiBtn: "الشراء عبر Ko-fi",
+    buyFreemiusBtn: "الشراء عبر Freemius",
     paidSupportTitle: "هل تحتاج إعداداً احترافياً؟",
     paidSupportDesc: "هذه الإضافة مجانية للتنزيل، ويمكنك توظيفي للتركيب والتهيئة والدعم المستمر على منصتك.",
     paidSupportBtn: "تواصل لطلب الإعداد",
@@ -203,11 +208,15 @@ export function PluginDetailPage() {
   const isPaid = !plugin.free;
   const isSetupPlugin = plugin.requiresSetup;
   const videoId = extractYouTubeId(plugin.videoUrl);
-  const hasFreemius = Boolean(plugin.freemiusProductId && plugin.freemiusPublicKey);
+  const kofiUrl = plugin.kofiUrl?.trim() || "";
+  const canBuyWithKofi = PAYMENT_PROVIDERS.kofi && Boolean(kofiUrl);
+  const canBuyWithFreemius =
+    PAYMENT_PROVIDERS.freemius &&
+    Boolean(plugin.freemiusProductId && plugin.freemiusPublicKey);
 
   const handleFreemiusBuy = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!hasFreemius) return;
+    if (!canBuyWithFreemius) return;
 
     openFreemiusCheckout({
       productId: plugin.freemiusProductId!,
@@ -316,26 +325,45 @@ export function PluginDetailPage() {
                   </div>
                   <p className="text-[#3F3F46] text-sm font-medium">{t.oneTime}</p>
                 </div>
-                {hasFreemius ? (
-                  <button
-                    type="button"
-                    onClick={handleFreemiusBuy}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors cursor-pointer"
-                  >
-                    <ShoppingCart size={17} aria-hidden="true" />
-                    <span>{t.buyBtn}</span>
-                  </button>
-                ) : (
-                  <a
-                    href={plugin.buyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
-                  >
-                    <ShoppingCart size={17} aria-hidden="true" />
-                    <span>{t.buyBtn}</span>
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {canBuyWithKofi && (
+                    <a
+                      href={kofiUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
+                    >
+                      <ShoppingCart size={17} aria-hidden="true" />
+                      <span>{t.buyKofiBtn}</span>
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                  {canBuyWithFreemius && (
+                    <button
+                      type="button"
+                      onClick={handleFreemiusBuy}
+                      className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm transition-colors cursor-pointer ${
+                        canBuyWithKofi
+                          ? "bg-[#18181B] hover:bg-[#3F3F46]"
+                          : "bg-[#C2410C] hover:bg-[#9A3412]"
+                      }`}
+                    >
+                      <ShoppingCart size={17} aria-hidden="true" />
+                      <span>{canBuyWithKofi ? t.buyFreemiusBtn : t.buyBtn}</span>
+                    </button>
+                  )}
+                  {!canBuyWithKofi && !canBuyWithFreemius && (
+                    <a
+                      href={plugin.buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
+                    >
+                      <ShoppingCart size={17} aria-hidden="true" />
+                      <span>{t.buyBtn}</span>
+                    </a>
+                  )}
+                </div>
               </div>
             )}
 

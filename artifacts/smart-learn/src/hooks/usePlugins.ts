@@ -42,6 +42,7 @@ function rowToPlugin(row: Record<string, unknown>): Plugin {
     placeholder: Boolean(row.placeholder ?? staticMatch?.placeholder),
     price: row.price != null ? Number(row.price) : (staticMatch?.price ?? null),
     buyUrl: row.buyUrl ? String(row.buyUrl) : staticMatch?.buyUrl,
+    kofiUrl: typeof row.kofiUrl === "string" && row.kofiUrl.trim() ? row.kofiUrl.trim() : staticMatch?.kofiUrl,
     downloadUrl: row.downloadUrl ? String(row.downloadUrl) : staticMatch?.downloadUrl,
     requiresSetup: Boolean(row.requiresSetup ?? staticMatch?.requiresSetup),
     setupPrice: row.setupPrice != null ? Number(row.setupPrice) : staticMatch?.setupPrice,

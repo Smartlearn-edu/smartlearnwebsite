@@ -6,12 +6,13 @@ import { insertPluginSchema, updatePluginSchema } from "@workspace/db";
 
 const router: IRouter = Router();
 
-let videoColumnEnsured = false;
-async function ensureVideoColumn() {
-  if (videoColumnEnsured) return;
+let pluginColumnsEnsured = false;
+async function ensurePluginColumns() {
+  if (pluginColumnsEnsured) return;
   try {
     await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS video_url text");
-    videoColumnEnsured = true;
+    await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS kofi_url text");
+    pluginColumnsEnsured = true;
   } catch {
     // Ignore here; the subsequent Drizzle query will surface real connection errors.
   }
@@ -21,7 +22,7 @@ router.post("/admin/login", loginRateLimiter, adminLogin);
 
 router.get("/plugins", async (_req, res) => {
   try {
-    await ensureVideoColumn();
+    await ensurePluginColumns();
     const rows = await db
       .select()
       .from(pluginsTable)
@@ -34,7 +35,7 @@ router.get("/plugins", async (_req, res) => {
 
 router.get("/plugins/:slug", async (req, res) => {
   try {
-    await ensureVideoColumn();
+    await ensurePluginColumns();
     const [row] = await db
       .select()
       .from(pluginsTable)
@@ -51,11 +52,12 @@ router.get("/plugins/:slug", async (req, res) => {
 
 router.post("/plugins", requireAdmin, async (req, res) => {
   try {
-    await ensureVideoColumn();
+    await ensurePluginColumns();
     const data = insertPluginSchema.parse(req.body);
     const normalized = {
       ...data,
       videoUrl: data.videoUrl?.trim() ? data.videoUrl.trim() : null,
+      kofiUrl: data.kofiUrl?.trim() ? data.kofiUrl.trim() : null,
     };
     const [row] = await db.insert(pluginsTable).values(normalized).returning();
     res.status(201).json(row);
@@ -70,7 +72,7 @@ router.post("/plugins", requireAdmin, async (req, res) => {
 
 router.patch("/plugins/:id", requireAdmin, async (req, res) => {
   try {
-    await ensureVideoColumn();
+    await ensurePluginColumns();
     const id = Number(req.params.id);
     if (isNaN(id)) {
       res.status(400).json({ error: "Invalid id" });
@@ -81,6 +83,9 @@ router.patch("/plugins/:id", requireAdmin, async (req, res) => {
       ...data,
       ...(data.videoUrl !== undefined
         ? { videoUrl: data.videoUrl?.trim() ? data.videoUrl.trim() : null }
+        : {}),
+      ...(data.kofiUrl !== undefined
+        ? { kofiUrl: data.kofiUrl?.trim() ? data.kofiUrl.trim() : null }
         : {}),
       updatedAt: new Date(),
     };
