@@ -33,7 +33,6 @@ const FEATURED_SLUGS = [
 
 type FilterId =
   | "featured"
-  | "free"
   | "Theme & Smart Pages"
   | "Assignment & Quiz Tools"
   | "Moodle Activities"
@@ -43,7 +42,6 @@ type FilterId =
 
 const FILTERS: { id: FilterId; en: string; ar: string }[] = [
   { id: "featured", en: "Featured", ar: "الأبرز" },
-  { id: "free", en: "Free on Moodle.org", ar: "مجانية" },
   { id: "Theme & Smart Pages", en: "Themes & Pages", ar: "القوالب والصفحات" },
   { id: "Assignment & Quiz Tools", en: "AI & Quiz Tools", ar: "أدوات الذكاء والاختبارات" },
   { id: "Moodle Activities", en: "Activities", ar: "الأنشطة" },
@@ -74,15 +72,12 @@ function PluginSpotlightCard({ plugin }: { plugin: Plugin }) {
   const features = lang === "ar" && plugin.featuresAr?.length ? plugin.featuresAr : plugin.features;
   const thumb = getPluginThumb(plugin);
 
-  const priceBadge = plugin.free
-    ? plugin.paidSupport
-      ? t.pluginsSpotlight.freeSupportTag
-      : t.pluginsSpotlight.freeTag
-    : plugin.price != null
-    ? `$${plugin.price}`
-    : lang === "ar"
-    ? "مخصص"
-    : "Custom";
+  const priceBadge =
+    plugin.price != null
+      ? `$${plugin.price}`
+      : lang === "ar"
+      ? "مخصص"
+      : "Custom";
 
   return (
     <article className="group rounded-2xl border border-[#E2DBD0] bg-white overflow-hidden flex flex-col hover:border-[#C9C0B2] hover:shadow-md transition-all duration-150">
@@ -96,13 +91,7 @@ function PluginSpotlightCard({ plugin }: { plugin: Plugin }) {
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
           />
-          <span
-            className={`absolute top-3 end-3 text-xs font-bold px-2.5 py-1 rounded-full border shadow-2xs ${
-              plugin.free
-                ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
-                : "bg-white text-[#18181B] border-[#E2DBD0]"
-            }`}
-          >
+          <span className="absolute top-3 end-3 text-xs font-bold px-2.5 py-1 rounded-full border shadow-2xs bg-white text-[#18181B] border-[#E2DBD0]">
             {priceBadge}
           </span>
         </div>
@@ -116,13 +105,7 @@ function PluginSpotlightCard({ plugin }: { plugin: Plugin }) {
               {plugin.slug}
             </span>
           </div>
-          <span
-            className={`text-xs font-bold px-2.5 py-0.5 rounded-full border flex-shrink-0 ${
-              plugin.free
-                ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
-                : "bg-white text-[#18181B] border-[#E2DBD0]"
-            }`}
-          >
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border flex-shrink-0 bg-white text-[#18181B] border-[#E2DBD0]">
             {priceBadge}
           </span>
         </div>
@@ -195,9 +178,6 @@ export function FeaturedPluginsSection() {
         Boolean
       ) as Plugin[];
       return picked.slice(0, 6);
-    }
-    if (activeFilter === "free") {
-      return plugins.filter((p) => p.free);
     }
     return plugins.filter((p) => p.category === activeFilter);
   })();

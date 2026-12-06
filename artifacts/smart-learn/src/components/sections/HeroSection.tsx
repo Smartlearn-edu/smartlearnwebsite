@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Check, Play, Puzzle } from "lucide-react";
 import { useT } from "@/i18n";
+import { usePlugins } from "@/hooks/usePlugins";
 import { DirectionalArrow } from "@/components/DirectionalArrow";
 
 interface ShowcaseItem {
@@ -9,8 +10,7 @@ interface ShowcaseItem {
   tabLabel: { en: string; ar: string };
   title: { en: string; ar: string };
   moodle: string;
-  priceLabel: { en: string; ar: string };
-  isFree?: boolean;
+  defaultPrice: number;
   image: string;
   imageAlt: { en: string; ar: string };
   summary: { en: string; ar: string };
@@ -23,7 +23,7 @@ const WORKBENCH_PLUGINS: ShowcaseItem[] = [
     tabLabel: { en: "SmartLearn Theme", ar: "قالب SmartLearn" },
     title: { en: "SmartLearn Moodle Theme", ar: "قالب SmartLearn لموودل" },
     moodle: "Moodle 4.5 – 5.2",
-    priceLabel: { en: "$200 · One-time", ar: "$200 · دفعة واحدة" },
+    defaultPrice: 200,
     image: "/plugins/theme_smartlearn/0.png",
     imageAlt: {
       en: "SmartLearn Moodle theme frontpage with live course search and dual light/dark mode",
@@ -49,7 +49,7 @@ const WORKBENCH_PLUGINS: ShowcaseItem[] = [
     tabLabel: { en: "Smart Dashboard", ar: "لوحة التحكم الذكية" },
     title: { en: "Smart Dashboard", ar: "لوحة التحكم الذكية للمستخدمين" },
     moodle: "Moodle 4.0+",
-    priceLabel: { en: "$50 · One-time", ar: "$50 · دفعة واحدة" },
+    defaultPrice: 50,
     image: "/plugins/local_smartdashboard/admin 1.png",
     imageAlt: {
       en: "Smart Dashboard admin role redirection settings inside Moodle",
@@ -75,8 +75,7 @@ const WORKBENCH_PLUGINS: ShowcaseItem[] = [
     tabLabel: { en: "Smart Grade AI", ar: "التصحيح الذكي AI" },
     title: { en: "Smart Grade AI", ar: "التصحيح الذكي للواجبات" },
     moodle: "Moodle 4.0+",
-    priceLabel: { en: "Free on Moodle.org", ar: "مجانية على Moodle.org" },
-    isFree: true,
+    defaultPrice: 0,
     image: "/plugins/local_smartgradeai/ai-proposed-score.png",
     imageAlt: {
       en: "Smart Grade AI rubric score proposal waiting for teacher approval inside Moodle",
@@ -102,7 +101,7 @@ const WORKBENCH_PLUGINS: ShowcaseItem[] = [
     tabLabel: { en: "Smart Catalog", ar: "كتالوج المقررات" },
     title: { en: "Smart Catalog", ar: "الكتالوج الذكي للمقررات" },
     moodle: "Moodle 4.0+",
-    priceLabel: { en: "$50 · One-time", ar: "$50 · دفعة واحدة" },
+    defaultPrice: 50,
     image: "/plugins/local_smartcatalog/1.png",
     imageAlt: {
       en: "Smart Catalog filterable course and program directory for Moodle",
@@ -127,6 +126,7 @@ const WORKBENCH_PLUGINS: ShowcaseItem[] = [
 
 function PluginWorkbench() {
   const { lang, isRTL } = useT();
+  const { data: plugins = [] } = usePlugins();
   const [activeIndex, setActiveIndex] = useState(0);
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -223,6 +223,9 @@ function PluginWorkbench() {
       <div className="grid">
         {WORKBENCH_PLUGINS.map((item, idx) => {
           const isSelected = idx === activeIndex;
+          const livePlugin = plugins.find((p) => p.slug === item.slug);
+          const price = livePlugin?.price ?? item.defaultPrice;
+          const priceLabel = lang === "ar" ? `$${price} · دفعة واحدة` : `$${price} · One-time`;
           return (
             <div
               key={item.slug}
@@ -253,14 +256,8 @@ function PluginWorkbench() {
                     </span>
                     <span className="text-xs font-medium text-[#52525B]">{item.moodle}</span>
                   </div>
-                  <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
-                      item.isFree
-                        ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
-                        : "bg-[#FFF3EB] text-[#C2410C] border-[#FED7AA]"
-                    }`}
-                  >
-                    {item.priceLabel[lang]}
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-[#FFF3EB] text-[#C2410C] border-[#FED7AA]">
+                    {priceLabel}
                   </span>
                 </div>
 

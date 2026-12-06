@@ -25,9 +25,6 @@ const TEXT = {
     rowCategory: "Category",
     rowPricing: "Pricing",
     rowFeatures: "Features",
-    free: "Free",
-    freeSupport: "Free + Paid Support",
-    premium: "Commercial",
     contactPricing: "Contact for pricing",
     placeholder: "Full details coming soon",
     clearComparison: "Clear comparison",
@@ -43,9 +40,6 @@ const TEXT = {
     rowCategory: "الفئة",
     rowPricing: "التسعير",
     rowFeatures: "المميزات",
-    free: "مجانية",
-    freeSupport: "مجانية + دعم مدفوع",
-    premium: "تجارية",
     contactPricing: "تواصل للتسعير",
     placeholder: "التفاصيل الكاملة قريباً",
     clearComparison: "إعادة تعيين المقارنة",
@@ -54,24 +48,9 @@ const TEXT = {
 };
 
 function PricingBadge({ plugin, txt }: { plugin: Plugin; txt: (typeof TEXT)["en"] }) {
-  if (!plugin.free) {
-    return (
-      <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFF3EB] border border-[#FED7AA] text-[#C2410C]">
-        {txt.premium}
-        {plugin.price ? ` · $${plugin.price}` : ""}
-      </span>
-    );
-  }
-  if (plugin.paidSupport) {
-    return (
-      <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
-        {txt.freeSupport}
-      </span>
-    );
-  }
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#ECFDF3] border border-[#BBF7D0] text-[#15803D]">
-      {txt.free}
+    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFF3EB] border border-[#FED7AA] text-[#C2410C]">
+      {plugin.price != null ? `$${plugin.price}` : txt.contactPricing}
     </span>
   );
 }

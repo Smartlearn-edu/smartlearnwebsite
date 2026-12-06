@@ -25,8 +25,6 @@ function rowToPlugin(row: Record<string, unknown>): DbPlugin {
     moodle: String(row.moodle ?? ""),
     category: row.category as Plugin["category"],
     categoryAr: row.categoryAr as Plugin["categoryAr"],
-    free: Boolean(row.free),
-    paidSupport: Boolean(row.paidSupport),
     placeholder: Boolean(row.placeholder),
     price: row.price != null ? Number(row.price) : null,
     buyUrl: row.buyUrl ? String(row.buyUrl) : undefined,
@@ -51,7 +49,7 @@ function rowToPlugin(row: Record<string, unknown>): DbPlugin {
 const EMPTY_FORM: Partial<DbPlugin> = {
   name: "", nameAr: "", slug: "", type: "local", moodle: "Moodle 4.0+",
   category: "Theme & Smart Pages", categoryAr: "القالب والصفحات الذكية",
-  free: false, paidSupport: false, placeholder: false,
+  placeholder: false,
   price: 50, features: [], featuresAr: [], images: [], videoUrl: "", kofiUrl: "",
   showKofi: true, showFreemius: false,
   freemiusProductId: "", freemiusPlanId: "", freemiusPublicKey: "",
@@ -297,18 +295,16 @@ function PluginForm({
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, margin: "14px 0" }}>
-          {([["free", "Free"], ["paidSupport", "Free + Support"], ["placeholder", "Placeholder"]] as const).map(([k, lbl]) => (
-            <label key={k} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", color: "#94a3b8", fontSize: 13 }}>
-              <input type="checkbox" checked={Boolean(form[k])} onChange={(e) => set(k, e.target.checked)}
-                style={{ width: 16, height: 16, accentColor: "#a855f7" }} />
-              {lbl}
-            </label>
-          ))}
+        <div style={{ display: "flex", gap: 14, margin: "14px 0" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", color: "#94a3b8", fontSize: 13 }}>
+            <input type="checkbox" checked={Boolean(form.placeholder)} onChange={(e) => set("placeholder", e.target.checked)}
+              style={{ width: 16, height: 16, accentColor: "#a855f7" }} />
+            Placeholder
+          </label>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
-          <div>{row("Price (USD, null if free)", <input type="number" value={form.price ?? ""} onChange={(e) => set("price", e.target.value ? Number(e.target.value) : null)} style={s.input} />)}</div>
+          <div>{row("Price (USD, 0 for free)", <input type="number" min={0} placeholder="50" value={form.price ?? ""} onChange={(e) => set("price", e.target.value !== "" ? Number(e.target.value) : null)} style={s.input} />)}</div>
           <div>{row("Setup Price (USD)", <input type="number" value={form.setupPrice ?? ""} onChange={(e) => set("setupPrice", e.target.value ? Number(e.target.value) : undefined)} style={s.input} />)}</div>
           <div>{row("Buy URL (WhatsApp or Custom)", inp("buyUrl", "https://wa.me/..."))}</div>
           <div>{row("Download URL (Moodle.org)", inp("downloadUrl", "https://moodle.org/plugins/..."))}</div>
@@ -372,7 +368,7 @@ function PluginForm({
                   )
                 ) : (
                   <span>
-                    When <strong>Show Ko-fi</strong> is checked and a Ko-fi URL is provided, paid plugins show a "Buy on Ko-fi" button. Unchecking both Ko-fi and Freemius falls back to Buy URL above.
+                    When <strong>Show Ko-fi</strong> is checked and a Ko-fi URL is provided, plugins show a "Buy on Ko-fi" button. Unchecking both Ko-fi and Freemius falls back to Buy URL above.
                   </span>
                 )}
               </div>
@@ -513,8 +509,7 @@ function PluginRow({ plugin, onEdit, onDelete }: {
         </td>
         <td style={{ padding: "12px 16px" }}>
           <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-            {plugin.free ? badge("#4ade80", "Free") : badge("#a855f7", `$${plugin.price ?? "?"}`)}
-            {plugin.paidSupport && badge("#f59e0b", "+Support")}
+            {badge("#a855f7", plugin.price != null ? `$${plugin.price}` : "—")}
             {plugin.placeholder && badge("#64748b", "WIP")}
             {extractYouTubeId(plugin.videoUrl) && badge("#38bdf8", "Video")}
             {(plugin.showKofi ?? true) && plugin.kofiUrl?.trim() && badge("#29abe2", "Ko-fi")}
@@ -870,9 +865,8 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
     else if (tEditTarget) tUpdateMut.mutate({ ...data, id: tEditTarget.id });
   };
 
-  const freeCount = plugins.filter((p) => p.free && !p.paidSupport).length;
-  const supportCount = plugins.filter((p) => p.free && p.paidSupport).length;
-  const premiumCount = plugins.filter((p) => !p.free).length;
+  const categoryCount = new Set(plugins.map((p) => p.category)).size;
+  const videoCount = plugins.filter((p) => extractYouTubeId(p.videoUrl)).length;
 
   const tabBtn = (tab: "plugins" | "testimonials", label: string) => (
     <button
@@ -929,12 +923,11 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
               </button>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, marginBottom: 28 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, marginBottom: 28 }}>
               {[
-                ["Total", plugins.length, "#a855f7"],
-                ["Free", freeCount, "#4ade80"],
-                ["Free + Support", supportCount, "#f59e0b"],
-                ["Premium", premiumCount, "#c084fc"],
+                ["Total Plugins", plugins.length, "#a855f7"],
+                ["Categories", categoryCount, "#38bdf8"],
+                ["With Video", videoCount, "#4ade80"],
               ].map(([label, count, color]) => (
                 <div key={String(label)} style={{ ...s.card, textAlign: "center" }}>
                   <div style={{ fontSize: 28, fontWeight: 900, color: String(color) }}>{count}</div>

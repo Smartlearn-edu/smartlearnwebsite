@@ -58,7 +58,6 @@ const CATEGORY_META: CategoryMeta[] = [
 
 const PRICE_RANGES = [
   { id: "all", en: "All Prices", ar: "جميع الأسعار" },
-  { id: "free", en: "Free", ar: "مجاني" },
   { id: "0-20", en: "$0 – $20", ar: "0 – 20 $" },
   { id: "20-50", en: "$20 – $50", ar: "20 – 50 $" },
   { id: "50-100", en: "$50 – $100", ar: "50 – 100 $" },
@@ -68,13 +67,13 @@ const PRICE_RANGES = [
 
 function matchPrice(p: Plugin, rangeId: string): boolean {
   if (rangeId === "all") return true;
-  if (rangeId === "free") return p.free || p.price === null || p.price === 0;
-  const price = p.price ?? 0;
-  if (rangeId === "0-20") return !p.free && price > 0 && price <= 20;
-  if (rangeId === "20-50") return !p.free && price >= 20 && price <= 50;
-  if (rangeId === "50-100") return !p.free && price >= 50 && price <= 100;
-  if (rangeId === "100-200") return !p.free && price >= 100 && price <= 200;
-  if (rangeId === "200+") return !p.free && price > 200;
+  if (p.price == null) return false;
+  const price = p.price;
+  if (rangeId === "0-20") return price >= 0 && price <= 20;
+  if (rangeId === "20-50") return price >= 20 && price <= 50;
+  if (rangeId === "50-100") return price >= 50 && price <= 100;
+  if (rangeId === "100-200") return price >= 100 && price <= 200;
+  if (rangeId === "200+") return price > 200;
   return true;
 }
 
@@ -83,26 +82,16 @@ export function PluginsPage() {
   const { data: plugins = [], isPlaceholderData: isLoading } = usePlugins();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const purelyFreeCount = plugins.filter((p) => p.free && !p.paidSupport).length;
-  const freeSupportCount = plugins.filter((p) => p.free && p.paidSupport).length;
-  const premiumCount = plugins.filter((p) => !p.free).length;
-
   const heroData = {
     en: {
       badge: "Smart Learn · Moodle Plugin Directory",
       title: "Moodle ",
       titleGradient: "Plugin Library",
       subtitle: `${plugins.length} production plugins across themes, AI grading, interactive activities, enrolment, and reporting — built to Moodle 4.0+ & 5.x standards.`,
-      freePlugins: `${purelyFreeCount} Free Plugins`,
-      freeSupportPlugins: `${freeSupportCount} Free + Support`,
-      premiumPlugins: `${premiumCount} Commercial Plugins`,
       ctaTitle: "Need a plugin customized or built from scratch?",
       ctaDesc: "Share your Moodle version and workflow — I'll scope a clean, upgrade-safe plugin tailored to your institution.",
       ctaBtn: "Request Custom Plugin",
       comingSoon: "Full details coming soon — contact me to learn more.",
-      freeBadge: "Free",
-      freeSupportBadge: "Free + Support",
-      premiumBadge: "Commercial",
       getPlugin: "Get Plugin",
       contactPricing: "Contact for Pricing",
       learnMore: "Learn More",
@@ -119,16 +108,10 @@ export function PluginsPage() {
       title: "مكتبة إضافات ",
       titleGradient: "Moodle",
       subtitle: `${plugins.length} إضافة جاهزة للإنتاج تشمل القوالب والصفحات الذكية، أدوات التصحيح والاختبارات بالذكاء الاصطناعي، الأنشطة، التسجيل، والتقارير لـ Moodle 4.0+ و5.x.`,
-      freePlugins: `${purelyFreeCount} إضافات مجانية`,
-      freeSupportPlugins: `${freeSupportCount} مجاني مع دعم`,
-      premiumPlugins: `${premiumCount} إضافة تجارية`,
       ctaTitle: "هل تحتاج تخصيص إضافة أو بناء إضافة من الصفر؟",
       ctaDesc: "شاركني إصدار موودل لديك وسير العمل المطلوب — وسأبني لك إضافة نظيفة وآمنة للترقيات المستقبلية.",
       ctaBtn: "اطلب إضافة مخصصة",
       comingSoon: "التفاصيل الكاملة قريباً — تواصل معي لمعرفة المزيد.",
-      freeBadge: "مجانية",
-      freeSupportBadge: "مجانية + دعم",
-      premiumBadge: "تجارية",
       getPlugin: "احصل على الإضافة",
       contactPricing: "تواصل للتسعير",
       learnMore: "اعرف المزيد",
@@ -146,10 +129,6 @@ export function PluginsPage() {
 
   const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [activePriceRange, setActivePriceRange] = useState<string>("all");
-
-  const [showFree, setShowFree] = useState(true);
-  const [showFreeSupport, setShowFreeSupport] = useState(true);
-  const [showPaid, setShowPaid] = useState(true);
 
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -172,18 +151,9 @@ export function PluginsPage() {
       ? plugins
       : plugins.filter((p) => p.category === activeCategory || (activeMeta && p.categoryAr === activeMeta.ar));
 
-  const allOff = !showFree && !showFreeSupport && !showPaid;
-  const byType = allOff
-    ? byCat
-    : byCat.filter((p) => {
-        if (!p.free) return showPaid;
-        if (p.paidSupport) return showFreeSupport;
-        return showFree;
-      });
-
   const q = searchQuery.trim().toLowerCase();
 
-  const filtered = byType.filter((p) => {
+  const filtered = byCat.filter((p) => {
     if (!matchPrice(p, activePriceRange)) return false;
     if (q) {
       const name = (lang === "en" ? p.name : p.nameAr).toLowerCase();
@@ -201,18 +171,12 @@ export function PluginsPage() {
   const isFiltered =
     activeCategory !== "All" ||
     activePriceRange !== "all" ||
-    searchQuery.trim() !== "" ||
-    !showFree ||
-    !showFreeSupport ||
-    !showPaid;
+    searchQuery.trim() !== "";
 
   const resetAllFilters = () => {
     setActiveCategory("All");
     setActivePriceRange("all");
     setSearchQuery("");
-    setShowFree(true);
-    setShowFreeSupport(true);
-    setShowPaid(true);
   };
 
   return (
@@ -242,53 +206,9 @@ export function PluginsPage() {
               <span className="text-[#C2410C]">{hero.titleGradient}</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#3F3F46] max-w-2xl mx-auto leading-relaxed mb-7">
+            <p className="text-base sm:text-lg text-[#3F3F46] max-w-2xl mx-auto leading-relaxed">
               {hero.subtitle}
             </p>
-
-            <div className="flex items-center justify-center gap-3 flex-wrap">
-              <button
-                type="button"
-                aria-pressed={showFree}
-                onClick={() => setShowFree((v) => !v)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                  showFree
-                    ? "bg-[#ECFDF3] border-[#86EFAC] text-[#15803D]"
-                    : "bg-white border-[#E2DBD0] text-[#52525B]"
-                }`}
-              >
-                <Check size={14} aria-hidden="true" />
-                <span>{hero.freePlugins}</span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={showFreeSupport}
-                onClick={() => setShowFreeSupport((v) => !v)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                  showFreeSupport
-                    ? "bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]"
-                    : "bg-white border-[#E2DBD0] text-[#52525B]"
-                }`}
-              >
-                <Check size={14} aria-hidden="true" />
-                <span>{hero.freeSupportPlugins}</span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={showPaid}
-                onClick={() => setShowPaid((v) => !v)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                  showPaid
-                    ? "bg-[#FFF3EB] border-[#FED7AA] text-[#C2410C]"
-                    : "bg-white border-[#E2DBD0] text-[#52525B]"
-                }`}
-              >
-                <Check size={14} aria-hidden="true" />
-                <span>{hero.premiumPlugins}</span>
-              </button>
-            </div>
           </div>
         </section>
 
@@ -486,9 +406,6 @@ export function PluginsPage() {
 
 type HeroStrings = {
   comingSoon: string;
-  freeBadge: string;
-  freeSupportBadge: string;
-  premiumBadge: string;
   getPlugin: string;
   contactPricing: string;
   learnMore: string;
@@ -698,19 +615,9 @@ function PluginCard({
             </span>
           </div>
 
-          {!plugin.free ? (
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFF3EB] border border-[#FED7AA] text-[#C2410C]">
-              {plugin.price !== null && plugin.price > 0 ? `$${plugin.price}` : hero.premiumBadge}
-            </span>
-          ) : plugin.paidSupport ? (
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
-              {hero.freeSupportBadge}
-            </span>
-          ) : (
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF3] border border-[#BBF7D0] text-[#15803D]">
-              {hero.freeBadge}
-            </span>
-          )}
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFF3EB] border border-[#FED7AA] text-[#C2410C]">
+            {plugin.price != null ? `$${plugin.price}` : hero.contactPricing}
+          </span>
         </div>
 
         <div className="flex-1">

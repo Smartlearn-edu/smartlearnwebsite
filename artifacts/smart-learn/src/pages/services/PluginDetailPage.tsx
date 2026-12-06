@@ -22,17 +22,11 @@ const ui = {
     about: "Technical Overview & Details",
     images: "Real Moodle Screenshots",
     pricing: "Licensing & Support",
-    free: "Free & Open Source",
-    freeSupport: "Free + Paid Support",
-    freeSupportBadge: "Free + Support",
-    freeDesc: "Download this plugin for free directly from Moodle.org",
-    downloadBtn: "Download on Moodle.org",
+    contactPricing: "Contact for Pricing",
+    downloadBtn: "Download Plugin",
     buyBtn: "Buy This Plugin",
     buyKofiBtn: "Buy on Ko-fi",
     buyFreemiusBtn: "Buy via Freemius",
-    paidSupportTitle: "Need Professional Setup?",
-    paidSupportDesc: "This plugin is free to download, and you can hire me for server installation, configuration, and ongoing support.",
-    paidSupportBtn: "Contact Me for Setup",
     setupTitle: "Need the n8n Workflow?",
     setupDesc: "This plugin connects to an n8n workflow for AI grading. You can self-host your own flow — or hire me to configure the LLM pipeline and test it on your Moodle.",
     setupPrice: "Setup starts at",
@@ -57,17 +51,11 @@ const ui = {
     about: "التفاصيل والمواصفات التقنية",
     images: "لقطات شاشة حقيقية من موودل",
     pricing: "الترخيص والدعم",
-    free: "مجاني ومفتوح المصدر",
-    freeSupport: "مجاني مع دعم مدفوع",
-    freeSupportBadge: "مجاني + دعم",
-    freeDesc: "حمّل هذه الإضافة مجاناً من دليل Moodle.org",
-    downloadBtn: "تنزيل من Moodle.org",
+    contactPricing: "تواصل للتسعير",
+    downloadBtn: "تنزيل الإضافة",
     buyBtn: "شراء الإضافة الآن",
     buyKofiBtn: "الشراء عبر Ko-fi",
     buyFreemiusBtn: "الشراء عبر Freemius",
-    paidSupportTitle: "هل تحتاج إعداداً احترافياً؟",
-    paidSupportDesc: "هذه الإضافة مجانية للتنزيل، ويمكنك توظيفي للتركيب والتهيئة والدعم المستمر على منصتك.",
-    paidSupportBtn: "تواصل لطلب الإعداد",
     setupTitle: "هل تحتاج سير عمل n8n؟",
     setupDesc: "تعتمد هذه الإضافة على سير عمل n8n للتصحيح الذكي. يمكنك بناؤه بنفسك — أو توظيفي لإعداده وربطه بـ LLM واختباره على منصتك.",
     setupPrice: "يبدأ الإعداد من",
@@ -205,8 +193,10 @@ export function PluginDetailPage() {
   const description = lang === "ar" ? plugin.descriptionAr : plugin.description;
   const categoryLabel = lang === "ar" ? plugin.categoryAr : plugin.category;
 
-  const isPaid = !plugin.free;
   const isSetupPlugin = plugin.requiresSetup;
+  const buyHref =
+    plugin.buyUrl ||
+    `https://wa.me/201005822858?text=${encodeURIComponent(`Hi! I'm interested in the ${plugin.name} plugin for Moodle.`)}`;
   const videoId = extractYouTubeId(plugin.videoUrl);
   const kofiUrl = plugin.kofiUrl?.trim() || "";
   const showKofi = plugin.showKofi ?? PAYMENT_PROVIDERS.kofi;
@@ -270,17 +260,9 @@ export function PluginDetailPage() {
             <span className="font-mono-slug px-3 py-1 rounded-full text-xs font-semibold border border-[#E2DBD0] bg-white text-[#3F3F46] inline-flex items-center gap-1.5">
               <Tag size={12} aria-hidden="true" /> {plugin.slug}
             </span>
-            {!plugin.free ? (
+            {plugin.price != null && (
               <span className="px-3 py-1 rounded-full text-xs font-bold border border-[#FED7AA] text-[#C2410C] bg-[#FFF3EB]">
                 ${plugin.price} {t.usd}
-              </span>
-            ) : plugin.paidSupport ? (
-              <span className="px-3 py-1 rounded-full text-xs font-bold border border-[#FDE68A] text-[#B45309] bg-[#FFFBEB]">
-                {t.freeSupportBadge}
-              </span>
-            ) : (
-              <span className="px-3 py-1 rounded-full text-xs font-bold border border-[#BBF7D0] text-[#15803D] bg-[#ECFDF3]">
-                {t.free}
               </span>
             )}
           </div>
@@ -319,44 +301,63 @@ export function PluginDetailPage() {
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">
           <h2 className="font-sans text-lg font-bold text-[#18181B] mb-4">{t.pricing}</h2>
           <div className="grid grid-cols-1 gap-4">
-            {isPaid && !isSetupPlugin && (
-              <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF3EB] p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div>
-                  <div className="font-display text-4xl sm:text-5xl font-bold text-[#18181B] mb-1">
-                    ${plugin.price} <span className="text-xl text-[#52525B] font-sans">{t.usd}</span>
+            <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF3EB] p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                {plugin.price != null ? (
+                  <>
+                    <div className="font-display text-4xl sm:text-5xl font-bold text-[#18181B] mb-1">
+                      ${plugin.price} <span className="text-xl text-[#52525B] font-sans">{t.usd}</span>
+                    </div>
+                    <p className="text-[#3F3F46] text-sm font-medium">{t.oneTime}</p>
+                  </>
+                ) : (
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-[#18181B]">
+                    {t.contactPricing}
                   </div>
-                  <p className="text-[#3F3F46] text-sm font-medium">{t.oneTime}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  {canBuyWithKofi && (
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {canBuyWithKofi && (
+                  <a
+                    href={kofiUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
+                  >
+                    <ShoppingCart size={17} aria-hidden="true" />
+                    <span>{t.buyKofiBtn}</span>
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                )}
+                {canBuyWithFreemius && (
+                  <button
+                    type="button"
+                    onClick={handleFreemiusBuy}
+                    className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm transition-colors cursor-pointer ${
+                      canBuyWithKofi
+                        ? "bg-[#18181B] hover:bg-[#3F3F46]"
+                        : "bg-[#C2410C] hover:bg-[#9A3412]"
+                    }`}
+                  >
+                    <ShoppingCart size={17} aria-hidden="true" />
+                    <span>{canBuyWithKofi ? t.buyFreemiusBtn : t.buyBtn}</span>
+                  </button>
+                )}
+                {!canBuyWithKofi && !canBuyWithFreemius && (
+                  plugin.price === 0 && plugin.downloadUrl ? (
                     <a
-                      href={kofiUrl}
+                      href={plugin.downloadUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
                     >
-                      <ShoppingCart size={17} aria-hidden="true" />
-                      <span>{t.buyKofiBtn}</span>
+                      <Download size={17} aria-hidden="true" />
+                      <span>{t.downloadBtn}</span>
                       <ExternalLink size={14} aria-hidden="true" />
                     </a>
-                  )}
-                  {canBuyWithFreemius && (
-                    <button
-                      type="button"
-                      onClick={handleFreemiusBuy}
-                      className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm transition-colors cursor-pointer ${
-                        canBuyWithKofi
-                          ? "bg-[#18181B] hover:bg-[#3F3F46]"
-                          : "bg-[#C2410C] hover:bg-[#9A3412]"
-                      }`}
-                    >
-                      <ShoppingCart size={17} aria-hidden="true" />
-                      <span>{canBuyWithKofi ? t.buyFreemiusBtn : t.buyBtn}</span>
-                    </button>
-                  )}
-                  {!canBuyWithKofi && !canBuyWithFreemius && (
+                  ) : (
                     <a
-                      href={plugin.buyUrl}
+                      href={buyHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
@@ -364,93 +365,33 @@ export function PluginDetailPage() {
                       <ShoppingCart size={17} aria-hidden="true" />
                       <span>{t.buyBtn}</span>
                     </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {plugin.free && !isSetupPlugin && plugin.downloadUrl && (
-              <>
-                <div className="rounded-2xl p-6 sm:p-8 border border-[#BBF7D0] bg-[#ECFDF3] flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                  <div>
-                    <div className="font-display text-3xl font-bold text-[#15803D] mb-1">{t.free}</div>
-                    <p className="text-[#3F3F46] text-sm">{t.freeDesc}</p>
-                  </div>
-                  <a
-                    href={plugin.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#15803D] hover:bg-[#166534] transition-colors"
-                  >
-                    <Download size={17} aria-hidden="true" />
-                    <span>{t.downloadBtn}</span>
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                </div>
-
-                {plugin.paidSupport && (
-                  <div className="rounded-2xl p-6 sm:p-8 border border-[#FDE68A] bg-[#FFFBEB] flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                    <div className="flex-1">
-                      <h3 className="font-sans text-lg font-bold text-[#18181B] mb-1">{t.paidSupportTitle}</h3>
-                      <p className="text-[#3F3F46] text-sm leading-relaxed">{t.paidSupportDesc}</p>
-                    </div>
-                    <a
-                      href="https://wa.me/201005822858"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#B45309] hover:bg-[#92400E] transition-colors"
-                    >
-                      <MessageCircle size={17} aria-hidden="true" />
-                      <span>{t.paidSupportBtn}</span>
-                    </a>
-                  </div>
+                  )
                 )}
-              </>
-            )}
+              </div>
+            </div>
 
             {isSetupPlugin && (
-              <>
-                {plugin.downloadUrl && (
-                  <div className="rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                    <div>
-                      <div className="font-display text-3xl font-bold text-[#15803D] mb-1">{t.free}</div>
-                      <p className="text-[#3F3F46] text-sm">{t.freeDesc}</p>
-                    </div>
-                    <a
-                      href={plugin.downloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#15803D] hover:bg-[#166534] transition-colors"
-                    >
-                      <Download size={17} aria-hidden="true" />
-                      <span>{t.downloadBtn}</span>
-                      <ExternalLink size={14} aria-hidden="true" />
-                    </a>
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div className="flex-1">
+                  <h3 className="font-sans text-lg font-bold text-[#18181B] mb-1">{t.setupTitle}</h3>
+                  <p className="text-[#3F3F46] text-sm leading-relaxed mb-3">{t.setupDesc}</p>
+                  <div className="text-xl font-bold text-[#18181B]">
+                    {t.setupPrice}{" "}
+                    <span className="text-[#C2410C]">
+                      ${plugin.setupPrice} {t.usd}
+                    </span>
                   </div>
-                )}
-
-                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                  <div className="flex-1">
-                    <h3 className="font-sans text-lg font-bold text-[#18181B] mb-1">{t.setupTitle}</h3>
-                    <p className="text-[#3F3F46] text-sm leading-relaxed mb-3">{t.setupDesc}</p>
-                    <div className="text-xl font-bold text-[#18181B]">
-                      {t.setupPrice}{" "}
-                      <span className="text-[#C2410C]">
-                        ${plugin.setupPrice} {t.usd}
-                      </span>
-                    </div>
-                  </div>
-                  <a
-                    href="https://wa.me/201005822858?text=Hi! I need the n8n workflow setup for the Smart Grade AI plugin."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
-                  >
-                    <MessageCircle size={17} aria-hidden="true" />
-                    <span>{t.setupBtn}</span>
-                  </a>
                 </div>
-              </>
+                <a
+                  href="https://wa.me/201005822858?text=Hi! I need the n8n workflow setup for the Smart Grade AI plugin."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white text-sm bg-[#C2410C] hover:bg-[#9A3412] transition-colors"
+                >
+                  <MessageCircle size={17} aria-hidden="true" />
+                  <span>{t.setupBtn}</span>
+                </a>
+              </div>
             )}
           </div>
         </section>
