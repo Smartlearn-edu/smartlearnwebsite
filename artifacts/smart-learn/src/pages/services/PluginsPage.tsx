@@ -2,12 +2,14 @@ import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import {
   Puzzle, Check, Search, X, BarChart2, ArrowUpRight,
-  Tag as TagIcon, Coins, RotateCcw, PlayCircle, Layers
+  Coins, RotateCcw, PlayCircle, Layers,
+  LayoutGrid, Palette, ClipboardCheck, Sparkles, UserPlus, BarChart3, CreditCard, Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { Navbar } from "@/components/Navbar";
-import { CATEGORIES, CATEGORIES_AR, type Category, type CategoryAr, type Plugin } from "@/data/plugins";
+import { type Category, type CategoryAr, type Plugin } from "@/data/plugins";
 import { usePlugins } from "@/hooks/usePlugins";
 import { useT } from "@/i18n";
 import { DirectionalArrow } from "@/components/DirectionalArrow";
@@ -36,22 +38,22 @@ const VERIFIED_PLUGIN_THUMBS: Record<string, string> = {
   mod_gapclose: "/plugins/mod_gapclose/0.jpg",
 };
 
-const FILTER_TAGS = [
-  { id: "All", en: "All Tags", ar: "الكل" },
-  { id: "AI", en: "AI", ar: "ذكاء اصطناعي" },
-  { id: "Grade", en: "Grade", ar: "درجات" },
-  { id: "Reporting", en: "Reporting", ar: "تقارير" },
-  { id: "Profile", en: "Profile", ar: "الملف الشخصي" },
-  { id: "Quiz", en: "Quiz", ar: "اختبارات" },
-  { id: "Question", en: "Question", ar: "أسئلة" },
-  { id: "Assignment", en: "Assignment", ar: "واجبات" },
-  { id: "Auto-Grading", en: "Auto-Grading", ar: "تصحيح آلي" },
-  { id: "Courses", en: "Courses", ar: "مقررات" },
-  { id: "Enrollment", en: "Enrollment", ar: "تسجيل" },
-  { id: "Payment", en: "Payment", ar: "دفع" },
-  { id: "Security", en: "Security", ar: "أمان" },
-  { id: "Analytics", en: "Analytics", ar: "تحليلات" },
-  { id: "Theme & UI", en: "Theme & UI", ar: "قوالب وتصميم" },
+type CategoryMeta = {
+  en: Category;
+  ar: CategoryAr;
+  image: string;
+  icon: LucideIcon;
+};
+
+const CATEGORY_META: CategoryMeta[] = [
+  { en: "All", ar: "الكل", image: "/img/categories/all.webp", icon: LayoutGrid },
+  { en: "Theme & Smart Pages", ar: "القالب والصفحات الذكية", image: "/img/categories/theme-smart-pages.webp", icon: Palette },
+  { en: "Assignment & Quiz Tools", ar: "أدوات الواجبات والاختبارات", image: "/img/categories/assignment-quiz.webp", icon: ClipboardCheck },
+  { en: "Moodle Activities", ar: "أنشطة Moodle", image: "/img/categories/moodle-activities.webp", icon: Sparkles },
+  { en: "Enrollment", ar: "التسجيل والالتحاق", image: "/img/categories/enrollment.webp", icon: UserPlus },
+  { en: "Reporting", ar: "التقارير والتحليلات", image: "/img/categories/reporting.webp", icon: BarChart3 },
+  { en: "Payment Gateways", ar: "بوابات الدفع", image: "/img/categories/payment-gateways.webp", icon: CreditCard },
+  { en: "Others", ar: "أدوات أخرى", image: "/img/categories/others.webp", icon: Wrench },
 ];
 
 const PRICE_RANGES = [
@@ -74,14 +76,6 @@ function matchPrice(p: Plugin, rangeId: string): boolean {
   if (rangeId === "100-200") return !p.free && price >= 100 && price <= 200;
   if (rangeId === "200+") return !p.free && price > 200;
   return true;
-}
-
-function matchTag(p: Plugin, tagId: string): boolean {
-  if (tagId === "All") return true;
-  const target = tagId.toLowerCase();
-  const inEn = (p.tags ?? []).some((t) => t.toLowerCase() === target);
-  const inAr = (p.tagsAr ?? []).some((t) => t.toLowerCase() === target);
-  return inEn || inAr;
 }
 
 export function PluginsPage() {
@@ -113,8 +107,6 @@ export function PluginsPage() {
       contactPricing: "Contact for Pricing",
       learnMore: "Learn More",
       filterByPrice: "Price",
-      filterByTag: "Tags",
-      allTags: "All Tags",
       allPrices: "All Prices",
       clearFilters: "Reset Filters",
       showing: "Showing",
@@ -141,8 +133,6 @@ export function PluginsPage() {
       contactPricing: "تواصل للتسعير",
       learnMore: "اعرف المزيد",
       filterByPrice: "السعر",
-      filterByTag: "الوسوم",
-      allTags: "جميع الوسوم",
       allPrices: "جميع الأسعار",
       clearFilters: "إعادة ضبط الفلاتر",
       showing: "عرض",
@@ -154,10 +144,8 @@ export function PluginsPage() {
 
   const hero = heroData[lang];
 
-  const [activeEn, setActiveEn] = useState<Category>("All");
-  const [activeAr, setActiveAr] = useState<CategoryAr>("الكل");
+  const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [activePriceRange, setActivePriceRange] = useState<string>("all");
-  const [activeTag, setActiveTag] = useState<string>("All");
 
   const [showFree, setShowFree] = useState(true);
   const [showFreeSupport, setShowFreeSupport] = useState(true);
@@ -178,14 +166,11 @@ export function PluginsPage() {
     .map((id) => plugins.find((p) => p.slug === id))
     .filter(Boolean) as Plugin[];
 
+  const activeMeta = CATEGORY_META.find((c) => c.en === activeCategory);
   const byCat =
-    lang === "en"
-      ? activeEn === "All"
-        ? plugins
-        : plugins.filter((p) => p.category === activeEn)
-      : activeAr === "الكل"
+    activeCategory === "All"
       ? plugins
-      : plugins.filter((p) => p.categoryAr === activeAr);
+      : plugins.filter((p) => p.category === activeCategory || (activeMeta && p.categoryAr === activeMeta.ar));
 
   const allOff = !showFree && !showFreeSupport && !showPaid;
   const byType = allOff
@@ -200,7 +185,6 @@ export function PluginsPage() {
 
   const filtered = byType.filter((p) => {
     if (!matchPrice(p, activePriceRange)) return false;
-    if (!matchTag(p, activeTag)) return false;
     if (q) {
       const name = (lang === "en" ? p.name : p.nameAr).toLowerCase();
       const slug = p.slug.toLowerCase();
@@ -214,30 +198,17 @@ export function PluginsPage() {
     return true;
   });
 
-  const categories = lang === "en" ? CATEGORIES : CATEGORIES_AR;
-
-  function setActive(cat: string) {
-    if (lang === "en") setActiveEn(cat as Category);
-    else setActiveAr(cat as CategoryAr);
-  }
-
-  const activeValue = lang === "en" ? activeEn : activeAr;
-
   const isFiltered =
-    activeEn !== "All" ||
-    activeAr !== "الكل" ||
+    activeCategory !== "All" ||
     activePriceRange !== "all" ||
-    activeTag !== "All" ||
     searchQuery.trim() !== "" ||
     !showFree ||
     !showFreeSupport ||
     !showPaid;
 
   const resetAllFilters = () => {
-    setActiveEn("All");
-    setActiveAr("الكل");
+    setActiveCategory("All");
     setActivePriceRange("all");
-    setActiveTag("All");
     setSearchQuery("");
     setShowFree(true);
     setShowFreeSupport(true);
@@ -321,51 +292,39 @@ export function PluginsPage() {
           </div>
         </section>
 
-        {/* Sticky Categories Bar */}
-        <div
-          className="sticky top-16 z-40 px-5 sm:px-6 py-3 border-b border-[#E2DBD0]"
-          style={{ backgroundColor: "rgba(250, 248, 244, 0.94)", backdropFilter: "blur(12px)" }}
+        {/* Category Image Boxes Grid */}
+        <section
+          aria-label={lang === "ar" ? "تصفية حسب التصنيف" : "Filter by category"}
+          className="px-5 sm:px-6 pt-8 pb-6 border-b border-[#E2DBD0] bg-[#FAF8F4]"
         >
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {categories.map((cat) => {
-                const isActive = activeValue === cat;
+            <div
+              role="group"
+              aria-label={lang === "ar" ? "تصنيفات الإضافات" : "Plugin categories"}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"
+            >
+              {CATEGORY_META.map((cat) => {
+                const isActive = activeCategory === cat.en;
                 const count =
-                  lang === "en"
-                    ? cat === "All"
-                      ? plugins.length
-                      : plugins.filter((p) => p.category === cat).length
-                    : cat === "الكل"
+                  cat.en === "All"
                     ? plugins.length
-                    : plugins.filter((p) => p.categoryAr === cat).length;
+                    : plugins.filter((p) => p.category === cat.en || p.categoryAr === cat.ar).length;
                 return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActive(cat)}
-                    className={`flex-shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? "bg-[#18181B] text-white border-[#18181B]"
-                        : "bg-white text-[#3F3F46] border-[#E2DBD0] hover:border-[#C9C0B2] hover:text-[#18181B]"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full ${
-                        isActive ? "bg-white/20 text-white" : "bg-[#F2EEE6] text-[#52525B]"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
+                  <CategoryCard
+                    key={cat.en}
+                    cat={cat}
+                    lang={lang}
+                    count={count}
+                    isActive={isActive}
+                    onSelect={() => setActiveCategory(cat.en)}
+                  />
                 );
               })}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Search, Price Range, and Tag Filter Toolbar */}
+        {/* Search & Price Range Toolbar */}
         <div className="px-5 sm:px-6 pt-6 pb-2">
           <div className="max-w-6xl mx-auto space-y-3">
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -380,7 +339,7 @@ export function PluginsPage() {
                   aria-label={lang === "ar" ? "ابحث في الإضافات" : "Search plugins"}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={lang === "ar" ? "ابحث بالاسم أو الكود البرمجي أو الوسم..." : "Search by name, slug, feature, or tag..."}
+                  placeholder={lang === "ar" ? "ابحث بالاسم أو الكود البرمجي أو الميزة..." : "Search by name, slug, or feature..."}
                   className="w-full py-2.5 ps-10 pe-9 rounded-xl text-sm text-[#18181B] bg-white border border-[#C9C0B2] placeholder:text-[#71717A] focus:border-[#C2410C]"
                 />
                 {searchQuery && (
@@ -395,7 +354,7 @@ export function PluginsPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-[#52525B] flex items-center gap-1 flex-shrink-0 me-1">
                   <Coins size={14} className="text-[#C2410C]" aria-hidden="true" />
                   {hero.filterByPrice}:
@@ -430,49 +389,6 @@ export function PluginsPage() {
                   <span>{hero.clearFilters}</span>
                 </button>
               )}
-            </div>
-
-            <div className="pt-2 border-t border-[#E2DBD0] flex items-center gap-2 overflow-x-auto pb-1.5">
-              <span className="text-xs font-bold text-[#52525B] flex items-center gap-1 flex-shrink-0 me-1">
-                <TagIcon size={13} className="text-[#581C87]" aria-hidden="true" />
-                {hero.filterByTag}:
-              </span>
-              {FILTER_TAGS.map((tItem) => {
-                const isSelected = activeTag === tItem.id;
-                const tagCount =
-                  tItem.id === "All"
-                    ? byCat.length
-                    : byCat.filter((p) => matchTag(p, tItem.id)).length;
-
-                return (
-                  <button
-                    key={tItem.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setActiveTag((prev) => (prev === tItem.id ? "All" : tItem.id))}
-                    className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-[#581C87] border-[#581C87] text-white"
-                        : "bg-white border-[#E2DBD0] text-[#3F3F46] hover:border-[#C9C0B2]"
-                    }`}
-                  >
-                    <span>
-                      {tItem.id !== "All"
-                        ? `#${lang === "ar" ? tItem.ar : tItem.en}`
-                        : lang === "ar"
-                        ? tItem.ar
-                        : tItem.en}
-                    </span>
-                    <span
-                      className={`text-[10px] px-1.5 rounded-full ${
-                        isSelected ? "bg-white/20 text-white" : "bg-[#F2EEE6] text-[#52525B]"
-                      }`}
-                    >
-                      {tagCount}
-                    </span>
-                  </button>
-                );
-              })}
             </div>
 
             {isFiltered && (
@@ -516,10 +432,6 @@ export function PluginsPage() {
                     hero={hero}
                     isCompared={compareIds.includes(plugin.slug)}
                     onToggleCompare={toggleCompare}
-                    activeTag={activeTag}
-                    onSelectTag={(clickedTag) => {
-                      setActiveTag((prev) => (prev === clickedTag ? "All" : clickedTag));
-                    }}
                   />
                 ))}
               </div>
@@ -582,22 +494,100 @@ type HeroStrings = {
   learnMore: string;
 };
 
+function CategoryCard({
+  cat,
+  lang,
+  count,
+  isActive,
+  onSelect,
+}: {
+  cat: CategoryMeta;
+  lang: "en" | "ar";
+  count: number;
+  isActive: boolean;
+  onSelect: () => void;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const Icon = cat.icon;
+  const label = lang === "ar" ? cat.ar : cat.en;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isActive}
+      onClick={onSelect}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl text-start border-2 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] focus-visible:ring-offset-2 ${
+        isActive
+          ? "border-[#C2410C] bg-[#FFF3EB] ring-2 ring-[#C2410C]/20 shadow-sm"
+          : "border-[#E2DBD0] bg-white hover:border-[#C9C0B2] hover:shadow-sm"
+      }`}
+    >
+      <div className="relative w-full aspect-[16/9] bg-[#F2EEE6] overflow-hidden border-b border-[#E2DBD0]/80">
+        {!imgFailed ? (
+          <img
+            src={cat.image}
+            alt=""
+            aria-hidden="true"
+            width={640}
+            height={360}
+            loading="eager"
+            decoding="async"
+            className="block w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-[#F2EEE6]">
+            <div className="w-11 h-11 rounded-xl bg-white border border-[#E2DBD0] flex items-center justify-center text-[#C2410C]">
+              <Icon size={22} aria-hidden="true" />
+            </div>
+          </div>
+        )}
+
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="absolute top-2 start-2 w-5 h-5 rounded-full bg-[#C2410C] text-white flex items-center justify-center shadow-xs"
+          >
+            <Check size={12} strokeWidth={3} />
+          </span>
+        )}
+
+        <span
+          className={`absolute top-2 end-2 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-xs ${
+            isActive
+              ? "bg-[#C2410C] text-white"
+              : "bg-white/95 text-[#18181B] border border-[#E2DBD0]"
+          }`}
+        >
+          {count}
+        </span>
+      </div>
+
+      <div className="px-3 py-2.5 flex items-center justify-between gap-2">
+        <span
+          className={`text-xs sm:text-sm font-bold leading-snug line-clamp-1 transition-colors ${
+            isActive ? "text-[#9A3412]" : "text-[#18181B] group-hover:text-[#C2410C]"
+          }`}
+        >
+          {label}
+        </span>
+      </div>
+    </button>
+  );
+}
+
 function PluginCard({
   plugin,
   lang,
   hero,
   isCompared,
   onToggleCompare,
-  activeTag,
-  onSelectTag,
 }: {
   plugin: Plugin;
   lang: "en" | "ar";
   hero: HeroStrings;
   isCompared: boolean;
   onToggleCompare: (slug: string) => void;
-  activeTag?: string;
-  onSelectTag?: (tag: string) => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const typeStyle = typeColors[plugin.type] ?? { bg: "#F5EFFA", text: "#581C87", border: "#E9D5FF" };
@@ -722,30 +712,6 @@ function PluginCard({
             </span>
           )}
         </div>
-
-        {plugin.tags && plugin.tags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 mb-3.5">
-            {plugin.tags.map((tTag, tidx) => {
-              const tAr = plugin.tagsAr?.[tidx] ?? tTag;
-              const displayTag = lang === "ar" ? tAr : tTag;
-              const isSelected = activeTag === tTag;
-              return (
-                <button
-                  key={tTag}
-                  type="button"
-                  onClick={() => onSelectTag?.(tTag)}
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#581C87] border-[#581C87] text-white"
-                      : "bg-[#FAF8F4] border-[#E2DBD0] text-[#52525B] hover:border-[#C9C0B2]"
-                  }`}
-                >
-                  #{displayTag}
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         <div className="flex-1">
           {plugin.placeholder && (!features || features.length === 0) ? (
