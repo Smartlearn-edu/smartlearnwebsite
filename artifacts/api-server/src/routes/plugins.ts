@@ -12,6 +12,8 @@ async function ensurePluginColumns() {
   try {
     await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS video_url text");
     await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS kofi_url text");
+    await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS show_kofi boolean NOT NULL DEFAULT true");
+    await pool.query("ALTER TABLE IF EXISTS plugins ADD COLUMN IF NOT EXISTS show_freemius boolean NOT NULL DEFAULT false");
     pluginColumnsEnsured = true;
   } catch {
     // Ignore here; the subsequent Drizzle query will surface real connection errors.

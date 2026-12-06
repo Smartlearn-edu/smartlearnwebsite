@@ -34,6 +34,7 @@ export interface Plugin {
   price: number | null;
   buyUrl?: string;
   kofiUrl?: string | null;
+  showKofi?: boolean;
   downloadUrl?: string;
   requiresSetup?: boolean;
   setupPrice?: number;
@@ -42,6 +43,7 @@ export interface Plugin {
   freemiusProductId?: string | number;
   freemiusPlanId?: string | number;
   freemiusPublicKey?: string;
+  showFreemius?: boolean;
   description: string;
   descriptionAr: string;
   tags?: string[];

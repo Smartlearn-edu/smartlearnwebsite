@@ -9,7 +9,7 @@ import { Navbar } from "@/components/Navbar";
 import type { Plugin } from "@/data/plugins";
 import type { Testimonial } from "@/hooks/useTestimonials";
 import { extractYouTubeId } from "@/lib/youtube";
-import { PAYMENT_PROVIDERS, isValidKofiUrl } from "@/lib/payments";
+import { isValidKofiUrl } from "@/lib/payments";
 
 const BASE = "/api";
 
@@ -31,6 +31,7 @@ function rowToPlugin(row: Record<string, unknown>): DbPlugin {
     price: row.price != null ? Number(row.price) : null,
     buyUrl: row.buyUrl ? String(row.buyUrl) : undefined,
     kofiUrl: row.kofiUrl ? String(row.kofiUrl) : undefined,
+    showKofi: row.showKofi !== undefined ? Boolean(row.showKofi) : true,
     downloadUrl: row.downloadUrl ? String(row.downloadUrl) : undefined,
     requiresSetup: Boolean(row.requiresSetup),
     setupPrice: row.setupPrice != null ? Number(row.setupPrice) : undefined,
@@ -41,6 +42,7 @@ function rowToPlugin(row: Record<string, unknown>): DbPlugin {
     freemiusProductId: row.freemiusProductId ? String(row.freemiusProductId) : undefined,
     freemiusPlanId: row.freemiusPlanId ? String(row.freemiusPlanId) : undefined,
     freemiusPublicKey: row.freemiusPublicKey ? String(row.freemiusPublicKey) : undefined,
+    showFreemius: Boolean(row.showFreemius),
     description: String(row.description ?? ""),
     descriptionAr: String(row.descriptionAr ?? ""),
   };
@@ -51,6 +53,7 @@ const EMPTY_FORM: Partial<DbPlugin> = {
   category: "Theme & Smart Pages", categoryAr: "القالب والصفحات الذكية",
   free: false, paidSupport: false, placeholder: false,
   price: 50, features: [], featuresAr: [], images: [], videoUrl: "", kofiUrl: "",
+  showKofi: true, showFreemius: false,
   freemiusProductId: "", freemiusPlanId: "", freemiusPublicKey: "",
   description: "", descriptionAr: "",
 };
@@ -342,11 +345,17 @@ function PluginForm({
         <div style={{ padding: "12px 14px", background: "rgba(41,171,226,0.06)", border: "1px solid rgba(41,171,226,0.25)", borderRadius: 10, marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#38bdf8", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span>☕</span> Ko-fi Shop Checkout (Primary)
+              <span>☕</span> Ko-fi Shop Checkout
             </span>
-            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 99, background: PAYMENT_PROVIDERS.kofi ? "rgba(74,222,128,0.12)" : "rgba(148,163,184,0.12)", color: PAYMENT_PROVIDERS.kofi ? "#4ade80" : "#94a3b8" }}>
-              {PAYMENT_PROVIDERS.kofi ? "Active" : "Disabled"}
-            </span>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12, color: (form.showKofi ?? true) ? "#4ade80" : "#94a3b8", fontWeight: 600 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(form.showKofi ?? true)}
+                onChange={(e) => set("showKofi", e.target.checked)}
+                style={{ width: 15, height: 15, accentColor: "#29abe2" }}
+              />
+              Show Ko-fi
+            </label>
           </div>
           {row(
             "Ko-fi Shop URL (Optional)",
@@ -363,7 +372,7 @@ function PluginForm({
                   )
                 ) : (
                   <span>
-                    If provided, paid plugins show a "Buy on Ko-fi" button. If left empty, it falls back to Buy URL above.
+                    When <strong>Show Ko-fi</strong> is checked and a Ko-fi URL is provided, paid plugins show a "Buy on Ko-fi" button. Unchecking both Ko-fi and Freemius falls back to Buy URL above.
                   </span>
                 )}
               </div>
@@ -374,11 +383,17 @@ function PluginForm({
         <div style={{ padding: "12px 14px", background: "rgba(168,85,247,0.06)", border: "1px solid rgba(168,85,247,0.25)", borderRadius: 10, marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#c084fc", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span>⚡</span> Freemius Monetization &amp; Embedded Checkout (Backup)
+              <span>⚡</span> Freemius Monetization &amp; Embedded Checkout
             </span>
-            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 99, background: PAYMENT_PROVIDERS.freemius ? "rgba(74,222,128,0.12)" : "rgba(148,163,184,0.12)", color: PAYMENT_PROVIDERS.freemius ? "#4ade80" : "#94a3b8" }}>
-              {PAYMENT_PROVIDERS.freemius ? "Active" : "Backup / Disabled"}
-            </span>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12, color: form.showFreemius ? "#4ade80" : "#94a3b8", fontWeight: 600 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(form.showFreemius)}
+                onChange={(e) => set("showFreemius", e.target.checked)}
+                style={{ width: 15, height: 15, accentColor: "#a855f7" }}
+              />
+              Show Freemius
+            </label>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.5fr", gap: 10 }}>
             <div>{row("Product ID", inp("freemiusProductId", "e.g. 36817"))}</div>
@@ -386,7 +401,7 @@ function PluginForm({
             <div>{row("Public Key", inp("freemiusPublicKey", "pk_..."))}</div>
           </div>
           <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>
-            Kept as backup. Set <code>VITE_ENABLE_FREEMIUS=true</code> to enable Freemius popup checkout alongside or instead of Ko-fi.
+            Check <strong>Show Freemius</strong> (with Product ID &amp; Public Key filled) to display the Freemius checkout button on this plugin — alone or alongside Ko-fi.
           </div>
         </div>
 
@@ -502,7 +517,8 @@ function PluginRow({ plugin, onEdit, onDelete }: {
             {plugin.paidSupport && badge("#f59e0b", "+Support")}
             {plugin.placeholder && badge("#64748b", "WIP")}
             {extractYouTubeId(plugin.videoUrl) && badge("#38bdf8", "Video")}
-            {plugin.kofiUrl?.trim() && badge("#29abe2", "Ko-fi")}
+            {(plugin.showKofi ?? true) && plugin.kofiUrl?.trim() && badge("#29abe2", "Ko-fi")}
+            {plugin.showFreemius && plugin.freemiusProductId && plugin.freemiusPublicKey && badge("#c084fc", "Freemius")}
           </div>
         </td>
         <td style={{ padding: "12px 16px" }}>

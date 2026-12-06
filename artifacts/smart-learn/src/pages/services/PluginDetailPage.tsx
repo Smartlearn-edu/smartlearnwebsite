@@ -209,9 +209,11 @@ export function PluginDetailPage() {
   const isSetupPlugin = plugin.requiresSetup;
   const videoId = extractYouTubeId(plugin.videoUrl);
   const kofiUrl = plugin.kofiUrl?.trim() || "";
-  const canBuyWithKofi = PAYMENT_PROVIDERS.kofi && Boolean(kofiUrl);
+  const showKofi = plugin.showKofi ?? PAYMENT_PROVIDERS.kofi;
+  const showFreemius = plugin.showFreemius ?? PAYMENT_PROVIDERS.freemius;
+  const canBuyWithKofi = showKofi && Boolean(kofiUrl);
   const canBuyWithFreemius =
-    PAYMENT_PROVIDERS.freemius &&
+    showFreemius &&
     Boolean(plugin.freemiusProductId && plugin.freemiusPublicKey);
 
   const handleFreemiusBuy = (e: React.MouseEvent) => {
