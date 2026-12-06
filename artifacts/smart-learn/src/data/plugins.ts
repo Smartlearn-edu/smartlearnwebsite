@@ -26,8 +26,6 @@ export interface Plugin {
   moodle: string;
   category: Exclude<Category, "All">;
   categoryAr: Exclude<CategoryAr, "الكل">;
-  free: boolean;
-  paidSupport?: boolean;
   features: string[];
   featuresAr: string[];
   placeholder?: boolean;

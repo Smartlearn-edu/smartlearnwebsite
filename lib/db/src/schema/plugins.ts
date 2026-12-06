@@ -19,6 +19,7 @@ export const pluginsTable = pgTable("plugins", {
   moodle: text("moodle").notNull().default("Moodle 4.0+"),
   category: text("category").notNull(),
   categoryAr: text("category_ar").notNull(),
+  // Legacy columns kept in DB so non-destructive `drizzle-kit push` does not prompt to drop them.
   free: boolean("free").notNull().default(false),
   paidSupport: boolean("paid_support").notNull().default(false),
   placeholder: boolean("placeholder").notNull().default(false),
@@ -47,6 +48,8 @@ export const pluginsTable = pgTable("plugins", {
 
 export const insertPluginSchema = createInsertSchema(pluginsTable).omit({
   id: true,
+  free: true,
+  paidSupport: true,
   createdAt: true,
   updatedAt: true,
 });

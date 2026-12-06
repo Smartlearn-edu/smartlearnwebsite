@@ -37,8 +37,6 @@ function rowToPlugin(row: Record<string, unknown>): Plugin {
     moodle: String(row.moodle ?? staticMatch?.moodle ?? ""),
     category: (row.category ?? staticMatch?.category) as Plugin["category"],
     categoryAr: (row.categoryAr ?? staticMatch?.categoryAr) as Plugin["categoryAr"],
-    free: Boolean(row.free ?? staticMatch?.free),
-    paidSupport: Boolean(row.paidSupport ?? staticMatch?.paidSupport),
     placeholder: Boolean(row.placeholder ?? staticMatch?.placeholder),
     price: row.price != null ? Number(row.price) : (staticMatch?.price ?? null),
     buyUrl: row.buyUrl ? String(row.buyUrl) : staticMatch?.buyUrl,
