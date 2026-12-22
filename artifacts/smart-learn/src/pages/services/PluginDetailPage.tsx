@@ -299,9 +299,6 @@ export function PluginDetailPage() {
           )}
         </section>
 
-        {/* Free vs. Pro Comparison Table (SmartLearn Free only) */}
-        {isFreeThemePage && <SmartLearnFreeCompareTable />}
-
         {/* 2. Pricing & Licensing */}
         {!isFreeThemePage ? (
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">
@@ -423,6 +420,9 @@ export function PluginDetailPage() {
             <ImageSlider images={plugin.images} slug={plugin.slug} name={name} />
           </section>
         )}
+
+        {/* Free vs. Pro Comparison Table & Pro Screenshots (SmartLearn Free only) */}
+        {isFreeThemePage && <SmartLearnFreeCompareTable />}
 
         {/* 4. Rich Description */}
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">

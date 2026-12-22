@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, ArrowRight, Check, X, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, X, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { useT } from "@/i18n";
 
 interface ComparisonRow {
@@ -184,23 +184,47 @@ const COPY = {
   },
 };
 
-function renderCellValue(value: string) {
+/** Highlight standalone counts/limits with distinct colors for Free vs. Pro. */
+function highlightNumbers(text: string, variant: "free" | "pro"): ReactNode {
+  const pillClass =
+    variant === "free"
+      ? "inline-block px-1.5 py-0.5 mx-0.5 rounded-md font-bold text-[#1D4ED8] bg-[#DBEAFE] border border-[#BFDBFE]"
+      : "inline-block px-1.5 py-0.5 mx-0.5 rounded-md font-bold text-[#047857] bg-[#D1FAE5] border border-[#A7F3D0]";
+
+  const parts = text.split(/(\b\d+\+|\bUnlimited\b|\bغير محدودة\b|\b\d+(?=-token|\s))/g);
+  return parts.map((part, i) => {
+    if (!part) return null;
+    if (/^(\d+\+|Unlimited|غير محدودة|\d+)$/.test(part)) {
+      return (
+        <span key={i} className={pillClass}>
+          {part}
+        </span>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+function renderCellValue(value: string, variant: "free" | "pro") {
   if (value === "—") {
     return (
-      <span className="text-[#A1A1AA] dark:text-zinc-500 font-medium" aria-label="Not included">
-        —
+      <span
+        className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-sm font-bold text-[#64748B] bg-[#E2E8F0]/60"
+        aria-label="Not included"
+      >
+        -
       </span>
     );
   }
   if (value === "Included" || value === "مضمّن") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15803D] dark:text-emerald-400">
-        <Check size={14} className="flex-shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#047857]">
+        <span aria-hidden="true">✅</span>
         <span>{value}</span>
       </span>
     );
   }
-  return <span>{value}</span>;
+  return highlightNumbers(value, variant);
 }
 
 export function SmartLearnFreeCompareTable() {
@@ -218,13 +242,13 @@ export function SmartLearnFreeCompareTable() {
 
   return (
     <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6" dir={isRTL ? "rtl" : "ltr"}>
-      {/* Comparison Table Card */}
-      <div className="rounded-2xl border border-[#E2DBD0] dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-xs">
-        <div className="px-6 py-5 border-b border-[#E2DBD0] dark:border-zinc-800">
-          <h2 className="font-sans text-lg font-bold text-[#18181B] dark:text-zinc-100">
+      {/* Comparison Table Card (Light Theme) */}
+      <div className="rounded-2xl border border-[#CBD5E1] bg-white overflow-hidden shadow-xs">
+        <div className="px-6 py-5 bg-white border-b border-[#CBD5E1]">
+          <h2 className="font-sans text-lg font-bold text-[#18181B]">
             {t.heading}
           </h2>
-          <p className="text-sm text-[#52525B] dark:text-zinc-400 mt-1">
+          <p className="text-sm text-[#52525B] mt-1">
             {t.subheading}
           </p>
         </div>
@@ -232,44 +256,41 @@ export function SmartLearnFreeCompareTable() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-start">
             <thead>
-              <tr className="bg-[#FAF8F4] dark:bg-zinc-800/60 border-b border-[#E2DBD0] dark:border-zinc-800">
+              <tr className="border-b-2 border-[#CBD5E1]">
                 <th
                   scope="col"
-                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#52525B] dark:text-zinc-400 w-[30%]"
+                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#334155] bg-[#F8FAFC] border-e border-[#CBD5E1] w-[28%]"
                 >
                   {t.colFeature}
                 </th>
                 <th
                   scope="col"
-                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-100 w-[32%]"
+                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#1E40AF] bg-[#DBEAFE] border-e border-[#BFDBFE] w-[33%]"
                 >
                   {t.colFree}
                 </th>
                 <th
                   scope="col"
-                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#581C87] dark:text-purple-300 w-[38%]"
+                  className="py-3.5 px-5 text-start text-xs font-bold uppercase tracking-wider text-[#065F46] bg-[#D1FAE5] w-[39%]"
                 >
                   {t.colPro}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2DBD0]/80 dark:divide-zinc-800">
+            <tbody>
               {COMPARISON_ROWS.map((row) => (
-                <tr
-                  key={row.featureEn}
-                  className="hover:bg-[#FAF8F4]/70 dark:hover:bg-zinc-800/30 transition-colors"
-                >
+                <tr key={row.featureEn} className="border-b border-[#CBD5E1] last:border-b-0">
                   <th
                     scope="row"
-                    className="py-3.5 px-5 text-start text-sm font-semibold text-[#18181B] dark:text-zinc-100 align-top"
+                    className="py-3.5 px-5 text-start text-sm font-semibold text-[#18181B] bg-white border-e border-[#CBD5E1] align-top"
                   >
                     {lang === "ar" ? row.featureAr : row.featureEn}
                   </th>
-                  <td className="py-3.5 px-5 text-sm text-[#3F3F46] dark:text-zinc-300 leading-relaxed align-top">
-                    {renderCellValue(lang === "ar" ? row.freeAr : row.freeEn)}
+                  <td className="py-3.5 px-5 text-sm text-[#1E293B] bg-[#F0F7FF] border-e border-[#BFDBFE] leading-relaxed align-top">
+                    {renderCellValue(lang === "ar" ? row.freeAr : row.freeEn, "free")}
                   </td>
-                  <td className="py-3.5 px-5 text-sm text-[#3F3F46] dark:text-zinc-300 leading-relaxed align-top">
-                    {renderCellValue(lang === "ar" ? row.proAr : row.proEn)}
+                  <td className="py-3.5 px-5 text-sm text-[#1E293B] bg-[#ECFDF5] leading-relaxed align-top">
+                    {renderCellValue(lang === "ar" ? row.proAr : row.proEn, "pro")}
                   </td>
                 </tr>
               ))}
@@ -277,12 +298,12 @@ export function SmartLearnFreeCompareTable() {
           </table>
         </div>
 
-        <div className="px-6 py-4 bg-[#FAF8F4] dark:bg-zinc-800/40 border-t border-[#E2DBD0] dark:border-zinc-800">
-          <p className="text-sm text-[#52525B] dark:text-zinc-400">
+        <div className="px-6 py-4 bg-[#F8FAFC] border-t border-[#CBD5E1]">
+          <p className="text-sm text-[#475569]">
             {t.upgradePrefix}{" "}
             <Link
               href="/services/plugins/theme_smartlearn"
-              className="inline-flex items-center gap-1 font-medium text-[#18181B] dark:text-zinc-100 underline underline-offset-4 decoration-[#C9C0B2] dark:decoration-zinc-600 hover:decoration-[#18181B] dark:hover:decoration-zinc-100 transition-colors"
+              className="inline-flex items-center gap-1 font-semibold text-[#047857] underline underline-offset-4 decoration-[#6EE7B7] hover:decoration-[#047857] transition-colors"
             >
               <span>{t.upgradeLink}</span>
               <ArrowIcon size={14} aria-hidden="true" />
@@ -292,13 +313,13 @@ export function SmartLearnFreeCompareTable() {
       </div>
 
       {/* Pro Preview Screenshots Grid */}
-      <div className="mt-8">
+      <div className="mt-10">
         <div className="mb-4">
-          <h3 className="font-sans text-lg font-bold text-[#18181B] dark:text-zinc-100 flex items-center gap-2">
-            <ImageIcon size={18} className="text-[#52525B] dark:text-zinc-400" aria-hidden="true" />
+          <h3 className="font-sans text-lg font-bold text-[#18181B] flex items-center gap-2">
+            <ImageIcon size={18} className="text-[#52525B]" aria-hidden="true" />
             <span>{t.proGalleryHeading}</span>
           </h3>
-          <p className="text-sm text-[#52525B] dark:text-zinc-400 mt-1">
+          <p className="text-sm text-[#52525B] mt-1">
             {t.proGallerySubheading}
           </p>
         </div>
@@ -312,9 +333,9 @@ export function SmartLearnFreeCompareTable() {
                 key={img.file}
                 type="button"
                 onClick={() => openLightbox(idx)}
-                className="group text-start rounded-2xl border border-[#E2DBD0] dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden hover:border-[#C9C0B2] dark:hover:border-zinc-600 transition-colors cursor-pointer"
+                className="group text-start rounded-2xl border border-[#CBD5E1] bg-white overflow-hidden hover:border-[#64748B] transition-colors cursor-pointer"
               >
-                <div className="aspect-video bg-[#F2EEE6] dark:bg-zinc-800 overflow-hidden">
+                <div className="aspect-video bg-[#F1F5F9] overflow-hidden">
                   <img
                     src={src}
                     alt={label}
@@ -322,8 +343,8 @@ export function SmartLearnFreeCompareTable() {
                     className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-200"
                   />
                 </div>
-                <div className="px-3.5 py-2.5 border-t border-[#E2DBD0]/70 dark:border-zinc-800">
-                  <span className="text-xs font-medium text-[#3F3F46] dark:text-zinc-300">
+                <div className="px-3.5 py-2.5 border-t border-[#E2E8F0]">
+                  <span className="text-xs font-medium text-[#334155]">
                     {label}
                   </span>
                 </div>
@@ -343,13 +364,13 @@ export function SmartLearnFreeCompareTable() {
           onClick={closeLightbox}
         >
           <div
-            className="relative max-w-5xl w-full bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-[#E2DBD0] dark:border-zinc-800 shadow-2xl"
+            className="relative max-w-5xl w-full bg-white rounded-2xl overflow-hidden border border-[#CBD5E1] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E2DBD0] dark:border-zinc-800">
-              <span className="text-sm font-semibold text-[#18181B] dark:text-zinc-100">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E2E8F0]">
+              <span className="text-sm font-semibold text-[#18181B]">
                 {lang === "ar" ? PRO_IMAGES[lightboxIndex].labelAr : PRO_IMAGES[lightboxIndex].labelEn}{" "}
-                <span className="text-xs text-[#52525B] dark:text-zinc-400 font-normal">
+                <span className="text-xs text-[#64748B] font-normal">
                   ({lightboxIndex + 1} / {PRO_IMAGES.length})
                 </span>
               </span>
@@ -357,13 +378,13 @@ export function SmartLearnFreeCompareTable() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label={t.close}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#52525B] dark:text-zinc-400 hover:bg-[#F2EEE6] dark:hover:bg-zinc-800 cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#52525B] hover:bg-[#F1F5F9] cursor-pointer"
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative bg-[#F2EEE6] dark:bg-zinc-950 flex items-center justify-center">
+            <div className="relative bg-[#F1F5F9] flex items-center justify-center">
               <img
                 src={`/plugins/theme_smartlearn/${encodeURIComponent(PRO_IMAGES[lightboxIndex].file)}`}
                 alt={lang === "ar" ? PRO_IMAGES[lightboxIndex].labelAr : PRO_IMAGES[lightboxIndex].labelEn}
