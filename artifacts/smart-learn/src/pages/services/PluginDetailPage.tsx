@@ -12,6 +12,7 @@ import { usePlugins } from "@/hooks/usePlugins";
 import { useT } from "@/i18n";
 import { SocialLinks } from "@/components/SocialLinks";
 import { PluginVideoEmbed } from "@/components/PluginVideoEmbed";
+import { SmartLearnFreeCompareTable } from "@/components/SmartLearnFreeCompareTable";
 import { openFreemiusCheckout, type FreemiusPurchaseResponse } from "@/lib/freemius";
 import { PAYMENT_PROVIDERS } from "@/lib/payments";
 import { extractYouTubeId, getYouTubeWatchUrl } from "@/lib/youtube";
@@ -194,6 +195,7 @@ export function PluginDetailPage() {
   const categoryLabel = lang === "ar" ? plugin.categoryAr : plugin.category;
 
   const isSetupPlugin = plugin.requiresSetup;
+  const isFreeThemePage = plugin.slug === "theme_smartlearn-free";
   const buyHref =
     plugin.buyUrl ||
     `https://wa.me/201005822858?text=${encodeURIComponent(`Hi! I'm interested in the ${plugin.name} plugin for Moodle.`)}`;
@@ -260,7 +262,7 @@ export function PluginDetailPage() {
             <span className="font-mono-slug px-3 py-1 rounded-full text-xs font-semibold border border-[#E2DBD0] bg-white text-[#3F3F46] inline-flex items-center gap-1.5">
               <Tag size={12} aria-hidden="true" /> {plugin.slug}
             </span>
-            {plugin.price != null && (
+            {!isFreeThemePage && plugin.price != null && (
               <span className="px-3 py-1 rounded-full text-xs font-bold border border-[#FED7AA] text-[#C2410C] bg-[#FFF3EB]">
                 ${plugin.price} {t.usd}
               </span>
@@ -297,7 +299,11 @@ export function PluginDetailPage() {
           )}
         </section>
 
+        {/* Free vs. Pro Comparison Table (SmartLearn Free only) */}
+        {isFreeThemePage && <SmartLearnFreeCompareTable />}
+
         {/* 2. Pricing & Licensing */}
+        {!isFreeThemePage ? (
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">
           <h2 className="font-sans text-lg font-bold text-[#18181B] mb-4">{t.pricing}</h2>
           <div className="grid grid-cols-1 gap-4">
@@ -395,6 +401,20 @@ export function PluginDetailPage() {
             )}
           </div>
         </section>
+        ) : plugin.downloadUrl ? (
+        <section className="max-w-5xl mx-auto px-5 sm:px-6 py-2">
+          <a
+            href={plugin.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-white text-sm bg-[#18181B] hover:bg-[#3F3F46] transition-colors"
+          >
+            <Download size={17} aria-hidden="true" />
+            <span>{t.downloadBtn}</span>
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        </section>
+        ) : null}
 
         {/* 3. Screenshots */}
         {plugin.images.length > 0 && (
