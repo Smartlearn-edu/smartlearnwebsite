@@ -13,6 +13,7 @@ import { useT } from "@/i18n";
 import { SocialLinks } from "@/components/SocialLinks";
 import { PluginVideoEmbed } from "@/components/PluginVideoEmbed";
 import { SmartLearnFreeCompareTable } from "@/components/SmartLearnFreeCompareTable";
+import { SmartProfileFreeCompareTable } from "@/components/SmartProfileFreeCompareTable";
 import { openFreemiusCheckout, type FreemiusPurchaseResponse } from "@/lib/freemius";
 import { PAYMENT_PROVIDERS } from "@/lib/payments";
 import { extractYouTubeId, getYouTubeWatchUrl } from "@/lib/youtube";
@@ -195,7 +196,13 @@ export function PluginDetailPage() {
   const categoryLabel = lang === "ar" ? plugin.categoryAr : plugin.category;
 
   const isSetupPlugin = plugin.requiresSetup;
+  const decodedSlug = pluginSlug ? decodeURIComponent(pluginSlug) : "";
   const isFreeThemePage = plugin.slug === "theme_smartlearn-free";
+  const isFreeSmartProfilePage =
+    plugin.slug === "Smart Profile-free" ||
+    decodedSlug === "Smart Profile-free" ||
+    plugin.slug === "local_smartprofile-free";
+  const isMarketplaceFreePage = isFreeThemePage || isFreeSmartProfilePage;
   const buyHref =
     plugin.buyUrl ||
     `https://wa.me/201005822858?text=${encodeURIComponent(`Hi! I'm interested in the ${plugin.name} plugin for Moodle.`)}`;
@@ -262,7 +269,7 @@ export function PluginDetailPage() {
             <span className="font-mono-slug px-3 py-1 rounded-full text-xs font-semibold border border-[#E2DBD0] bg-white text-[#3F3F46] inline-flex items-center gap-1.5">
               <Tag size={12} aria-hidden="true" /> {plugin.slug}
             </span>
-            {!isFreeThemePage && plugin.price != null && (
+            {!isMarketplaceFreePage && plugin.price != null && (
               <span className="px-3 py-1 rounded-full text-xs font-bold border border-[#FED7AA] text-[#C2410C] bg-[#FFF3EB]">
                 ${plugin.price} {t.usd}
               </span>
@@ -300,7 +307,7 @@ export function PluginDetailPage() {
         </section>
 
         {/* 2. Pricing & Licensing */}
-        {!isFreeThemePage ? (
+        {!isMarketplaceFreePage ? (
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">
           <h2 className="font-sans text-lg font-bold text-[#18181B] mb-4">{t.pricing}</h2>
           <div className="grid grid-cols-1 gap-4">
@@ -421,8 +428,9 @@ export function PluginDetailPage() {
           </section>
         )}
 
-        {/* Free vs. Pro Comparison Table & Pro Screenshots (SmartLearn Free only) */}
+        {/* Free vs. Pro Comparison Table & Pro Screenshots (Free editions only) */}
         {isFreeThemePage && <SmartLearnFreeCompareTable />}
+        {isFreeSmartProfilePage && <SmartProfileFreeCompareTable />}
 
         {/* 4. Rich Description */}
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">
