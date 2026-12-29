@@ -12,8 +12,6 @@ import { usePlugins } from "@/hooks/usePlugins";
 import { useT } from "@/i18n";
 import { SocialLinks } from "@/components/SocialLinks";
 import { PluginVideoEmbed } from "@/components/PluginVideoEmbed";
-import { SmartLearnFreeCompareTable } from "@/components/SmartLearnFreeCompareTable";
-import { SmartProfileFreeCompareTable } from "@/components/SmartProfileFreeCompareTable";
 import { openFreemiusCheckout, type FreemiusPurchaseResponse } from "@/lib/freemius";
 import { PAYMENT_PROVIDERS } from "@/lib/payments";
 import { extractYouTubeId, getYouTubeWatchUrl } from "@/lib/youtube";
@@ -427,10 +425,6 @@ export function PluginDetailPage() {
             <ImageSlider images={plugin.images} slug={plugin.slug} name={name} />
           </section>
         )}
-
-        {/* Free vs. Pro Comparison Table & Pro Screenshots (Free editions only) */}
-        {isFreeThemePage && <SmartLearnFreeCompareTable />}
-        {isFreeSmartProfilePage && <SmartProfileFreeCompareTable />}
 
         {/* 4. Rich Description */}
         <section className="max-w-5xl mx-auto px-5 sm:px-6 py-6">

@@ -28,14 +28,9 @@ function SmartLearnMark() {
         />
         <circle cx="20.25" cy="13.5" r="1.5" fill="#FAF8F4" />
       </svg>
-      <div className="flex flex-col leading-none">
-        <span className="font-display font-bold text-base tracking-tight text-[#18181B]">
-          Smart Learn
-        </span>
-        <span className="text-[10px] font-semibold tracking-wide text-[#52525B]">
-          Moodle Studio
-        </span>
-      </div>
+      <span className="font-display font-bold text-base tracking-tight text-[#18181B]">
+        Smart Learn
+      </span>
     </div>
   );
 }
